@@ -1,0 +1,9 @@
+services:
+  voting-app:
+    build: .
+    container_name: voting-system
+    ports:
+      - "3000:8080"
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

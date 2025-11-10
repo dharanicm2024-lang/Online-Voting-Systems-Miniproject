@@ -1,0 +1,13 @@
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.logs
+*.iml
+.idea/
+.vscode/
+.DS_Store
+data/*.db
+data/*.mv.db
+data/*.trace.db

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Election Results</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="header">
+        <h1>Election Results</h1>
+        <div class="nav">
+            <a href="javascript:history.back()" class="btn">Back</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="leading-party">
+            <h2>Leading Party Analysis</h2>
+            <div id="leadingPartyInfo" class="party-info"></div>
+        </div>
+        
+        <div class="results-layout">
+            <div class="results-table">
+                <h2>Results Table</h2>
+                <table>
+                    <thead>
+                        <tr><th>Candidate</th><th>Party</th><th>Votes</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="candidate : ${candidates}">
+                            <td th:text="${candidate.name}"></td>
+                            <td th:text="${candidate.party}"></td>
+                            <td th:text="${candidate.voteCount}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="results-chart">
+                <h2>Vote Distribution (Pie Chart)</h2>
+                <canvas id="resultsChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        const candidates = /*[[${candidates}]]*/ [];
+        const labels = candidates.map(c => c.name + ' (' + c.party + ')');
+        const data = candidates.map(c => c.voteCount);
+        const parties = candidates.map(c => c.party);
+        
+        // Calculate leading party
+        const partyVotes = {};
+        candidates.forEach(c => {
+            partyVotes[c.party] = (partyVotes[c.party] || 0) + c.voteCount;
+        });
+        
+        const leadingParty = Object.keys(partyVotes).reduce((a, b) => 
+            partyVotes[a] > partyVotes[b] ? a : b
+        );
+        
+        const totalVotes = data.reduce((a, b) => a + b, 0);
+        const leadingVotes = partyVotes[leadingParty];
+        const leadingPercentage = totalVotes > 0 ? ((leadingVotes / totalVotes) * 100).toFixed(1) : 0;
+        
+        // Display leading party info
+        document.getElementById('leadingPartyInfo').innerHTML = 
+            `<div class="leading-stats">
+                <h3>🏆 ${leadingParty}</h3>
+                <p><strong>${leadingVotes}</strong> votes (${leadingPercentage}%)</p>
+                <p>Total Votes Cast: <strong>${totalVotes}</strong></p>
+            </div>`;
+        
+        // Create pie chart
+        new Chart(document.getElementById('resultsChart'), {
+            type: 'pie',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: data,
+                    backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40', '#C9CBCF']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

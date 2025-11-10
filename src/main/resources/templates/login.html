@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Online Voting System</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-form">
+            <h1>Online Voting System</h1>
+            <p>Secure Democratic Elections</p>
+            
+            <form th:action="@{/login}" method="post">
+                <div class="form-group">
+                    <label>Username:</label>
+                    <input type="text" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label>Password:</label>
+                    <input type="password" name="password" required>
+                </div>
+                <button type="submit" class="btn-primary">LOGIN</button>
+            </form>
+            
+            <div th:if="${error}" class="alert error" th:text="${error}"></div>
+            
+            <div class="info">
+                <p><strong>Default Credentials:</strong></p>
+                <p>Admin: admin / admin123</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

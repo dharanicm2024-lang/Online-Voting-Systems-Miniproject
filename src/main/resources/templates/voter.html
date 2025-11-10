@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Voter Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="header">
+        <h1 th:text="'Welcome, ' + ${user.fullName}">Voter Dashboard</h1>
+        <div class="nav">
+
+            <a th:href="@{/logout}" class="btn logout">Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div th:if="${success}" class="alert success" th:text="${success}"></div>
+        <div th:if="${error}" class="alert error" th:text="${error}"></div>
+
+        <div class="voting-status">
+            <p th:if="${user.hasVoted}" class="voted">✓ You have already voted</p>
+            <p th:unless="${user.hasVoted}" class="not-voted">You haven't voted yet</p>
+        </div>
+
+        <div class="section">
+            <h2>Select Your Candidate</h2>
+            <div class="candidates-grid">
+                <div th:each="candidate : ${candidates}" class="candidate-card">
+                    <h3 th:text="${candidate.name}"></h3>
+                    <p class="party" th:text="${candidate.party}"></p>
+                    <p class="description" th:text="${candidate.description}"></p>
+                    
+                    <form th:action="@{/vote}" method="post" th:unless="${user.hasVoted}">
+                        <input type="hidden" name="candidateId" th:value="${candidate.id}">
+                        <button type="submit" class="vote-btn" 
+                                onclick="return confirm('Are you sure you want to vote for ' + this.form.querySelector('input[name=candidateId]').previousElementSibling.textContent + '?')">
+                            VOTE
+                        </button>
+                    </form>
+                    
+                    <div th:if="${user.hasVoted}" class="voted-disabled">
+                        <button class="vote-btn disabled" disabled>VOTED</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
